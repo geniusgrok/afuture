@@ -1,43 +1,28 @@
-# afuture working agreement
+# afuture 协作约定
 
-## Scope and working method
+## 目标、事实与权限
 
-Follow the current task's explicit scope and acceptance criteria within platform permissions; preserve business, safety, data and release contracts. Read applicable nested `AGENTS.md` before editing that directory. Resume still-valid authorization and surface material conflicts rather than silently relaxing them. Historical plans are context, not authority; analysis-only or approval-before-edit requests remain read-only until authorized.
+这里既研究中国期货跨期价差与方向组合，也维护真实 CTP 执行链。先分清本次是在解释、验证、改代码、做研究，还是操作现场。以当次授权的结果为准；只读任务就只读。先查 [README](README.md)、[当前文档索引](docs/documentation-index.md)、受影响路径和适用的子目录约定；续做任务核对真实分支、PR、提交、已改文件和验收材料，不以旧计划或旧日志代替现状。
 
-For continuation, resolve mutable branch/PR/SHA/check/artifact facts from GitHub and inspect existing local changes. Resume matching work. Use `README.md` and `docs/documentation-index.md` for current commands and boundaries; read the active diff and affected files. Reuse unchanged context rather than preloading history, skills or logs.
+授权内独立定位阻塞、比较实质不同的选约、组合、执行或架构方案，不能因第一个可用方案、最短 diff 或已有分数停下。工程修复保护非目标契约，但不复制已证实的错误；策略研究可改变授权内的策略参数、风险预算与分配，由可执行净组合收益及风险取舍决定。候选不达标，保全反例、换路继续；确需外部权限、关键决定或输入才报告阻塞。技能是工作方法，不增加审批；同一共享状态、工作分支或同一证据版本不并行写入。
 
-Skills provide methods, not additional authorization, approval or stopping gates. Respect platform requirements without adding repeated design confirmations, mandatory full workflows or ceremonial announcements to bounded authorized work. Plan material decisions, batch related edits, and keep one writer per shared file, branch, runtime or evidence identity.
+## 实盘所有权与研究的分界
 
-## afuture boundaries
+- 交易所/柜台的订单、账户事实来自 Broker/CTP；`PositionBook` 只随成交推进，`RiskManager` 持有硬限制，`StateStore` 持有可验证的恢复证据。报告、侧车、研究模拟不可另起一套权威。保持先减后增、D 到 D+1 的可知性、账户身份/序列/校验和及状态版本核对；损坏状态或 `.prev` 不能未经核实自动接管。
+- [架构](docs/architecture.md) 与[策略](docs/strategies.md)说明固定/自动跨期、`execution_aligned` 与 `stress90` 的职责。研究可比较不同机制，不把当天未来结算、缺腿成交、遗漏的双腿费用/滑点/保证金或放宽账户硬风险当作收益。比较固定行情版本、窗口、资金和交易假设；若改变了覆盖或风险预算，单列影响。软件测试不是经济验收。
+- 修改拒单、补查、减仓或恢复条件时，分别验证它防住的危险和误挡的合法行为。证据只限制依赖它的动作；不因副本缺失就否定柜台已确认的事实，也不拿订单受理当成交。沿真实调用链决定保留、收紧、放宽、替换或删除，不能擅动现行资金安全边界。
+- 离线用 `replay` 和独立的输出、状态目录；`status` 只读且不连接 Broker。Shadow 的模拟订单不会发给柜台，但其连接、账户及配置仍按[CTP 运行说明](docs/live-trading.md)授权；`doctor`、测试柜台或 Shadow 通过都不等于实盘许可。现场凭证、启停、部署、权限变更及真实委托分别要相应授权，并按[投产清单](docs/production-checklist.md)及 [Stress-90 手册](docs/stress90-live-runbook.md)取证。
 
-The implementation is in `afuture/`; use `pyproject.toml`, `constraints/core-dev.txt`, `tests/` and `.github/workflows/ci.yml` for applicable engineering checks. Current safety contracts are indexed by `docs/documentation-index.md`; startup/live procedures are in `docs/live-trading.md`, `docs/production-checklist.md` and `docs/stress90-live-runbook.md`.
+## 实现、数据与验收
 
-Broker/CTP events own external account and order facts; PositionBook advances only from fills, RiskManager owns hard limits, and StateStore holds verified restart evidence. Do not create a second account/risk owner from sidecars or reports. Preserve reduction-first execution, D-to-D+1 causality, fail-closed schema/sequence/checksum/identity checks and Shadow/live separation. Bootstrap, doctor, research, Shadow and test-counter results do not authorize real-money trading; do not automatically adopt damaged state or `.prev`.
+实现在 [afuture/](afuture/)。从 Tick、目标、委托、成交一路追到恢复后的状态，修共同根因。让所影响的真实调用方转用权威规则，再删旧路径；不为复用而合并信号、风险审批、受理和成交持久化。区分可拒绝、已提交但结果未知、已成交和可恢复错误；不用位置下标暗示合约身份，不默默截断部分成交或掩盖乱序。紧急止血写明临时性与后续根治，不留下可复制的旁路。优化真实 Tick 热路径的复制、锁等待或磁盘往返；不能让后台查询耗尽柜台额度或阻塞保护动作。
 
-## Execution, Git and recovery
+研究先复用已核验的本地输入，若有与任务匹配且获授权的冻结归档（包括 Drive），按日期、来源与指纹补缺，再从可靠真实源获取。演示 Tick 或合成边界样例可以验证机制，不能充当市场收益。配置、凭证、原始行情、柜台状态、本地缓存与大回放不入 Git；保留必要合成反例、可复现命令、指标和指纹。传输大证据优先原生文件或可恢复分片，保存顺序、长度、分块与整体 SHA-256，必要时核对 Git/LFS 对象及还原字节；保留唯一原件，不用摘要冒充备份。中断先检查已传范围，避免重复全量传输，不在 PR 或对话贴编码载荷。
 
-Continue safe authorized work without repeated requests to continue. Resolve factual ambiguity by reading; ask only for a necessary decision that cannot be resolved safely. Authorization does not imply spending, live trading, credential/permission changes, irreversible actions, unrelated writes or scheduled-task changes.
+Python 3.10+，依赖按 [pyproject.toml](pyproject.toml) 与 [constraints](constraints/) 安装，开发与 CTP 原生扩展在适配的平台验证。按影响选择 [tests/](tests/)、`python -m pytest -q`、`python -m ruff check .` 或真实柜台的专门检查。复用适用的证据，相关改动一起验收；不把测试数、单一时间阈值当完成标准，不随意改 CI 已配置的时限或删覆盖。明确要求的全量经济回放或深审按原范围完成；纯文档核对事实、命令和链接即可。
 
-Resume the matching active branch/PR. New work uses a feature branch from a verified default-branch SHA and is delivered through a PR; do not push directly to the default branch. Merge only with explicit authorization and required reviews/checks/protection satisfied. Save coherent milestones, push authorized changes. Keep mutable recovery state in the matching PR, not permanent instructions; no empty bootstrap commits or routine process files/Issues are required. Without explicit authorization, do not reset, clean, rebase, force-push, rewrite history, delete branches/worktrees, discard unknown work or overwrite unrelated changes. Never commit secrets.
+## 交付
 
-A failed check or candidate calls for diagnosis and an evidence-supported correction or bounded alternative, not automatic termination or repetitive trials. Stay within scope and budget, preserve failures and continue independent work past local blockers. Finish when applicable acceptance and actual required checks are satisfied; do not add marginal optimization afterward. A checkpoint, PR or partial pass alone is not completion. If no safe authorized action remains, preserve recoverable progress and report completed, failed, blocked and unverified items without promising background completion.
+默认从已核实的默认分支建工作分支，有匹配 PR 就续用。通常经 PR 交付；只有本次明确指定直接主线更新且分支保护允许时才直推。验收及必要审查通过，有明确合并授权就合并，不据此顺带发布或部署。用仓库本地身份 `geniusgrok <flyvarfdu@gmail.com>`，不代签、不强推、不移动既有 tag、不改写共享历史，不清理或覆盖未知工作。按授权快进推送并核对远端；只在当次获准时使用 GitHub Actions，含已授权 tag/Release 必需的发布流程。
 
-## Git/GitHub transfer and preservation
-
-- Inspect identities, sizes and outgoing paths before transfers; select necessary files and reuse unchanged references rather than entire working directories. Prefer authorized native Git or file-aware programmatic transfer; when unavailable, use the authorized connector without extracting credentials. Do not repeat a confirmed-failed transport.
-- Keep large bodies out of model/tool output and arguments: no complete Base64, huge JSON, archives, full logs or chunk-then-giant-request uploads. Prefer file-to-file transfer, selective/range reads and bounded excerpts. String-only connectors are for small recoverable batches.
-- Required large originals still need preservation. Use supported resumable or deterministic multipart transport where necessary, recording order, offsets, raw/encoded lengths and hashes. Verify byte-for-byte reconstruction and expected Git/LFS object identities where applicable. Separate blobs are not append operations; a summary/hash is not a backup.
-- Keep large transfers bounded and serial. Reuse a concise ledger of local/remote locations, identities and verification status; inspect state after interruption before retrying. For large evidence transfers, verify final bytes and the storage manifest, not merely a created blob. Report unpreserved originals and temporary-runtime loss risk while continuing independent work. Never replace required evidence with summaries or rewrite historical evidence.
-
-Code, comments and documentation describe only the current implementation, without generation, trial-and-error or old-version comparison narratives. Keep history in Git and preserve frozen evidence.
-
-## Default delivery: minimum sufficient implementation
-
-- Deliver only the current goal and acceptance: smallest complete solution, including proven shared root causes. Reuse code, stdlib and style. No speculative features, abstractions, compatibility, configuration, fallbacks, retries, monitoring, dependencies or documentation systems. Report defects reachable through supported inputs, interfaces or real data, however rare; keep fixes proportionate to current use. Do not manufacture findings.
-- Read affected code, callers and instructions only; expand for shared-impact evidence or unclear root causes. State material coding assumptions/tradeoffs. Make authorized, reasonable reversible choices autonomously; no whole-repo preload, repeated confirmation or coding rituals for non-coding tasks.
-- Prose/comments/instructions: review the diff once; no extra local application tests or backtests. Run existing CI required by repository protection for authorized delivery. Each check must resolve a real, unresolved uncertainty, specific or bounded in scope, and be able to change the next action. Reuse valid evidence while covered logic and conditions are unchanged. For logic changes, run relevant tests once stable; cross-module changes allow one scoped regression across affected consumers. No default TDD, new test frameworks, full regressions, long backtests, repeated reviews, coverage drives or drill matrices.
-- Preserve existing money, data, security, strategy and risk protections. Duplicate-order prevention, stops, fee/capital calculations and disconnect recovery are necessary protections; verify affected invariants when behavior changes. Economic changes need identical-data/cost/window/capital comparisons; software tests are not economic acceptance. Explicit deep/full testing, backtest or design requests retain their scope and fidelity.
-- Do not add unused hash/checksum evidence. Retain hashes that materially save work or are required for integrity, security, idempotency, deduplication or existing provenance/frozen-evidence/transfer contracts.
-- The existing 10-minute execution ceiling per test/full suite, CI/economic task or Actions workflow is not a budget (queues excluded; trading/business execution exempt). Explain necessary overruns and the minimum next step first; no automatic expanded acceptance, testing-system refactor, raised timeouts or removed coverage.
-- Use judgment, not scoring targets or repeated review loops. Stop once the goal and necessary checks pass; no continued self-review or unrelated optimization. Non-blocking issues do not delay delivery. Real blockers need evidence and the minimum next step. Lead with changes, actual/reused/unrun/failed checks and concrete remaining issues; disclose real failures and residual risks, preserve necessary evidence and source/license attribution. No boilerplate disclaimers or performative progress.
-- Follow current Git authorization/protection; preserve unknown work, never force-push or rewrite shared history. Confirm target-branch delivery once; no repeated downloads or byte comparisons without a real error.
+注释、运行手册及发布说明描述实际行为、必要契约、验证和会影响决定的限制。保留冻结证据与历史失败，不在永久规则里记开发流水；交付说清改变了什么、哪些是真实验证、还缺哪些会影响使用的证据。
